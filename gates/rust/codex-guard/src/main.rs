@@ -27,6 +27,7 @@ mod prompt_number;
 mod rule_scope;
 mod session_state;
 mod stack_guard;
+mod stop_guard;
 mod trust;
 mod worktree_guard;
 
@@ -54,10 +55,11 @@ fn main() -> ExitCode {
             | "rule-scope"
             | "comment-hygiene"
             | "worktree-guard"
+            | "stop-guard"
     );
     if !hookish {
         eprintln!(
-            "usage: codex-guard <infra-guard|bash-hygiene|pr-guard|stack-guard|prompt-number|rule-scope|comment-hygiene|worktree-guard|trust>"
+            "usage: codex-guard <infra-guard|bash-hygiene|pr-guard|stack-guard|prompt-number|rule-scope|comment-hygiene|worktree-guard|stop-guard|trust>"
         );
         return ExitCode::from(2);
     }
@@ -75,6 +77,7 @@ fn main() -> ExitCode {
         "rule-scope" => rule_scope::run(&payload),
         "comment-hygiene" => comment_hygiene::run(&payload),
         "worktree-guard" => worktree_guard::run(&payload),
+        "stop-guard" => stop_guard::run(&payload),
         _ => unreachable!("checked above"),
     }
 }
