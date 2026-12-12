@@ -23,6 +23,7 @@ jobs:
             skills/skill-autoresearch/scripts
             skills/codex-seo/scripts
             skills/app-store-optimization/scripts
+            skills/ritual/scripts
 
       # web-video skill needs ffmpeg/ffprobe.
       - name: Install ffmpeg
@@ -49,3 +50,6 @@ jobs:
           cargo fmt --manifest-path skills/app-store-optimization/scripts/Cargo.toml --all --check
           cargo clippy --locked --manifest-path skills/app-store-optimization/scripts/Cargo.toml --all-targets -- -D warnings
           cargo test --locked --manifest-path skills/app-store-optimization/scripts/Cargo.toml
+          cargo fmt --manifest-path skills/ritual/scripts/Cargo.toml --all --check
+          cargo clippy --locked --manifest-path skills/ritual/scripts/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path skills/ritual/scripts/Cargo.toml

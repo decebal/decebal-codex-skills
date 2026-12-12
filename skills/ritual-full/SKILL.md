@@ -15,8 +15,8 @@ for EGM ([ritual's opt-in table](../ritual/SKILL.md#opt-in-egm)). Install and a 
 
 Never give the user a command, a slash command or an install step to run, and never wait for a
 file the user is meant to produce. Every command here and in [ritual](../ritual/SKILL.md) is
-yours: installs, `cn init`, EGM skills (read the skill file and follow it), `cn approve`,
-`cos ritual approve --yes`. A step that needs the user needs a decision from them, asked in
+yours: installs, `cn init`, EGM skills (read the skill file and follow it), the
+`ritual-approved:` line and `cn approve`. A step that needs the user needs a decision from them, asked in
 conversation, never an action.
 
 ## Decisions: TypeSafe first, the user last
@@ -100,11 +100,12 @@ command and its error. Where the binary's install hint differs from the table, u
 | skills | hard | `ritual`, `semantic-isa`, `pr-proof`, `systematic-debugging`, `forge-prove-it` under `~/.agents/skills/` or the repo's `.agents/skills/` | `cp -R skills/<name> ~/.agents/skills/<name>` from this repo |
 | graphify | hard | `graphify --help` exits 0; `graphify-out/` in the repo, else build it | `uv tool install graphifyy` then `graphify codex install`; the same reinstall fixes `graphify --help` exiting 126 with `bad interpreter` |
 | codex-guard | hard | `command -v codex-guard` finds it (it has no `--help`; with no subcommand it prints usage and exits 2); the trusted Codex hooks config registers `codex-guard infra-guard`, `bash-hygiene` and `pr-guard` | `cargo install --path gates/rust/codex-guard` from this repo, then register the hooks as `configs/hooks.json` shows and trust them |
+| ritual-check | hard | `ritual-check --help` exits 0 (not in the preflight JSON; run it yourself) | `cargo install --locked --path skills/ritual/scripts` from this repo |
 | ritual-feedback | hard | the preflight runs at all (it is this binary) | `cargo install --locked --git https://github.com/decebal/decebal-claude-skills ritual-feedback` |
-| cos | soft | `cos ritual check --help` exits 0; when the install fails, hires become `spawn_agent` agents in fresh contexts and approval takes the no-`cos` path in [spec.md](../ritual/references/spec.md#approve) | clone `decebal/chief-of-staff-v2`, run `task setup` in it |
+| cos | soft | `cos ritual check --help` exits 0; when the install fails, hires become `spawn_agent` agents in fresh contexts (approval never needs `cos`) | clone `decebal/chief-of-staff-v3`, run `task setup` in it |
 | TypeSafe | soft | `$TYPESAFE_API_KEY` is set or `~/.config/typesafe/key` is non-empty; never print the key | none you can run: a key is a credential. Report it missing once; decisions fall back to your own judgment |
 
-Report: `preflight: cn ok · allstack ok · skills ok · graphify ok · codex-guard ok · feedback ok · cos ok · typesafe ok · 4 cached, 0 checked`,
+Report: `preflight: cn ok · allstack ok · skills ok · ritual-check ok · graphify ok · codex-guard ok · feedback ok · cos ok · typesafe ok · 4 cached, 0 checked`,
 with `installed` where you installed it and `failed (<command>: <error>)` where the install
 failed; the counts are the JSON's `cached` and `checked`.
 
@@ -113,7 +114,7 @@ failed; the counts are the JSON's `cached` and `checked`.
 | Step | On by default | Hands over (in addition to ritual's) |
 |---|---|---|
 | Think | brief in conversation; `allstack recall` on the idea's topic; `graphify query` on the modules the idea touches | recall hits and graph nodes cited in the brief |
-| Spec | native draft; a **Semantic ISA** section; two fresh-context reviewer agents (`spawn_agent`); `cos ritual check` when `cos` is installed | design with ISA section; two review files |
+| Spec | native draft; a **Semantic ISA** section; two fresh-context reviewer agents (`spawn_agent`); `ritual-check check` | design with ISA section; two review files |
 | Plan | one bead per ISA sink whose done-when is its VERIFY test; graph read back ([graph.md](../ritual/references/graph.md)) | plan with the ISA test matrix as trophy rows |
 | Build | `cos agents spawn --role builder` (or a `spawn_agent` agent) per ready bead, own worktree; gates as `allstack check` receipts; codex-guard hooks on | ISA matrix rows as real tests |
 | Review | a fresh-context reviewer runs the repo's `$prove-it`, forged first if missing ([review.md](../ritual/references/review.md)); sink-to-VERIFY check | code review naming each sink's VERIFY at file:line |
@@ -144,13 +145,12 @@ like any other; an inventory that misses a side effect visible in the code is a 
 Two reviewer agents, each started with `spawn_agent` in a fresh context with only the design path
 and the repo root, never see each other's output. Each writes its own review file with a
 `verdict:` line (format in [spec.md](../ritual/references/spec.md)); a hired `ritual-goldfish` may
-be one of the two. Approval needs both clean against the same design digest; point the approval
-(`cos ritual approve --review`, or the `ritual-approved:` line without `cos`) at the later one and
-name the other in the design's review history.
+be one of the two. Approval needs both clean against the same design digest, the one `ritual-check digest <epic>`
+prints; name both in the design's review history.
 
 The approval is the user's, asked in conversation: name the design, its digest and both
-verdicts, and ask whether to approve. On their yes, run `cos ritual approve … --yes` yourself and
-quote their instruction in your report ([spec.md](../ritual/references/spec.md#approve)). Agents
+verdicts, and ask whether to approve. On their yes, append the `ritual-approved:` line and run
+`cn approve <epic>` yourself, and quote their instruction in your report ([spec.md](../ritual/references/spec.md#approve)). Agents
 never approve on their own initiative, and never on a Jev answer.
 
 ## Spec: review rounds converge in three

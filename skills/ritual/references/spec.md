@@ -16,8 +16,8 @@ cn task edit <epic> --append-description "ritual-branch: <type>/<slug>" --toon  
 ```
 
 Use the repo's branch rule (a ticket key, see the org's notes in `repo-notes.md`). Move the Think brief from the main
-checkout onto the branch, and commit the design there as you draft it: `cos` reads the committed
-copy while the branch exists, and a hired reviewer's worktree is cut from it.
+checkout onto the branch, and commit the design there as you draft it: the approval gate reads
+the committed copy while the branch exists, and a hired reviewer's worktree is cut from it.
 
 ## Draft (the Elephant)
 
@@ -73,7 +73,7 @@ A review with no `verdict:` line is not a review: send it back. On the EGM path,
 raised nothing blocking or should-fix.
 
 A hired `ritual-goldfish` works from a worktree cut at a commit, so commit the design on the flow's
-branch before hiring it; its review stays in the agent's output, and you point `approve` at it.
+branch before hiring it; its review stays in the agent's output; save it as its review file before approval.
 
 Approval needs both reviews `clean` against the same digest. Resolve findings in the design, then
 run both again. Each review records the digest it read; an edit after a clean review needs new
@@ -81,30 +81,34 @@ reviews. Keep earlier reviews as history and mark their `design-sha256: supersed
 
 ## Approve
 
-The approval is the user's decision; running the command is your job. Ask in conversation: name
-the design, its digest and both clean reviews, and ask whether to approve. Never hand the user
-the command. When they tell you to approve, run it yourself and quote their instruction in your
-report:
+The approval is the user's decision, made in Chronis; running the commands is your job. Ask in
+conversation: name the design, its digest and both clean reviews, and ask whether to approve.
+Never hand the user the commands. When they tell you to approve, run them yourself and quote
+their instruction in your report. Never approve on your own initiative, never infer approval from
+silence or from a clean review, and never approve to unblock yourself.
 
-```bash
-cos ritual approve <epic> docs/plans/YYYY-MM-DD-<slug>-design.md --by "<name>" \
-  --review docs/plans/YYYY-MM-DD-<slug>-design-review-b.md --yes
-```
+1. Digest the design as the gate will read it, from the flow's branch:
 
-`--review` takes the later of the two clean reviews; the other is named in the design's review
-history. Run `cos ritual approve --help` first: if it does not list `--yes`, update `cos` yourself
-(`git pull` in the chief-of-staff-v2 checkout, then `task setup`), and if that fails take the
-no-`cos` path below. Never run the command without `--yes`: it waits for a terminal answer nobody
-gives. Never approve on your own initiative, never infer approval from silence or from a clean
-review, and never approve to unblock yourself.
+   ```bash
+   ritual-check digest <epic>          # prints <design> sha256:<hex>
+   ```
 
-It refuses unless the review names this design, its `design-sha256` matches the design's current
-digest and its verdict is `clean`. Without `--yes` it asks for confirmation and refuses without a
-terminal. Then it appends `ritual-approved: <path> sha256:<digest> by <name>` to the epic and runs
-`cn approve <epic>`. `--without-review` replaces `--review` for designs too small to review, and
-says so in the line it writes. `--by` is a name the caller types, not a verified identity.
+   The digest must equal both reviews' `design-sha256`, and both verdicts must be `clean`. If
+   not, stop: the design changed after its reviews, so review it again.
+2. Record the approval, then approve the epic, from the main checkout:
 
-Without `cos`, once the user tells you to approve, you compute `shasum -a 256 <design>`, append
-the same line with `cn task edit <epic> --append-description`, and run `cn approve <epic>`.
+   ```bash
+   cn task edit <epic> --append-description "ritual-approved: <design> sha256:<hex> by <name>" --toon
+   cn approve <epic> --toon
+   ```
+
+   For a design too small to review, the user must say so, and the line ends
+   `by <name> without review`. `<name>` is the name the user gives, not a verified identity.
+3. Confirm: `ritual-check check <epic>` exits 0 and prints `approved`.
+
+`ritual-check` is this skill's Rust binary (`scripts/`). Install it once with
+`cargo install --locked --path <this skill>/scripts`, or run it in place with
+`cargo run --quiet --locked --manifest-path <this skill>/scripts/Cargo.toml -- <args>`.
+`cos ritual check <epic>` gives the same verdicts where `cos` is installed.
 
 Then the next step is Plan ([plan.md](plan.md)).

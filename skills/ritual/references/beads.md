@@ -8,7 +8,7 @@ One bead per story, under the approved epic, wired as a dependency graph. Tracke
 1. `cn` is on `PATH`; if not, run `cargo install chronis` yourself.
 2. A repo with `.beads/` and no `.chronis/` still runs the old tracker: run
    `cn migrate-beads --toon` yourself and report what it moved.
-3. `cos ritual check <epic>` exits 0 (see `plan.md`).
+3. `ritual-check check <epic>` exits 0 (see `plan.md`).
 4. Audit the open and in-progress beads already in the repo for actionability
    ([actionability.md](actionability.md)) before adding more.
 5. Read [graph.md](graph.md): the beads are a graph, not a list.

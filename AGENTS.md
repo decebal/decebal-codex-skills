@@ -21,6 +21,7 @@ cargo test --manifest-path gates/rust/Cargo.toml --workspace
 cargo test --locked --manifest-path skills/skill-autoresearch/scripts/Cargo.toml
 cargo test --locked --manifest-path skills/codex-seo/scripts/Cargo.toml
 cargo test --locked --manifest-path skills/app-store-optimization/scripts/Cargo.toml
+cargo test --locked --manifest-path skills/ritual/scripts/Cargo.toml
 ```
 
 Also run plugin and skill validation described in `README.md`.

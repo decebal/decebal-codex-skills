@@ -121,7 +121,7 @@ mean “configured for your codebase.”
 | Skill and plugin metadata | Enforced in the same workflow | Every skill frontmatter file, `agents/openai.yaml`, and plugin manifest passes repository validation |
 | `codex-guard` | Real binary smoke-tested | Argument parsing and representative allow, rewrite, and deny outcomes work outside unit tests |
 | Five config-driven gates | Run against a hostile fixture | Layer, forbidden-pattern, authority, attribution, and test-script gates catch known violations |
-| Skill behavior | Five installable runtimes tested in CI | `blog-image`, `web-video`, `skill-autoresearch`, `codex-seo`, and `app-store-optimization` pass executable tests; this is not a claim that all 61 skills have behavioral tests |
+| Skill behavior | Six installable runtimes tested in CI | `blog-image`, `web-video`, `skill-autoresearch`, `codex-seo`, `app-store-optimization`, and `ritual` pass executable tests; this is not a claim that all 61 skills have behavioral tests |
 | Remaining gates | Reusable, opt-in | Binaries and tests ship here; adopters must configure paths and invoke them from CI or hooks |
 
 [`gates/gates.toml`](gates/gates.toml) is a worked example for a Rust and
@@ -196,6 +196,7 @@ cargo run --manifest-path gates/rust/Cargo.toml -p skill-metadata-check -- \
 cargo test --locked --manifest-path skills/skill-autoresearch/scripts/Cargo.toml
 cargo test --locked --manifest-path skills/codex-seo/scripts/Cargo.toml
 cargo test --locked --manifest-path skills/app-store-optimization/scripts/Cargo.toml
+cargo test --locked --manifest-path skills/ritual/scripts/Cargo.toml
 bash tests/run.sh
 ```
 
