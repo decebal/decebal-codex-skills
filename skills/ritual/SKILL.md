@@ -7,12 +7,14 @@ description: "The one flow from an idea to a shipped change: Think, Spec, Plan, 
 
 One flow for planned work. A flow is one Chronis epic; every step hands the next one a file,
 and the epic's description names each file. `cos`
-([chief-of-staff](https://github.com/decebal/chief-of-staff-v2), optional) reads every flow on
+([chief-of-staff](https://github.com/decebal/chief-of-staff-v3), optional) reads every flow on
 the machine and shows which step it is in (`cos flows`); every step also works without it.
 
 This skill routes. It names the step, loads that step's reference, and stops at each gate.
 
-**Requires** Chronis (`cn`, `cargo install chronis`) and `ritual-feedback` ([Feedback](#feedback)).
+**Requires** Chronis (`cn`, `cargo install chronis`), `ritual-feedback` ([Feedback](#feedback))
+and this skill's approval check, `ritual-check` (`cargo install --locked --path scripts` from
+this skill's directory).
 **Uses** allstack's run-free tools when installed ([allstack](#allstack-tools-no-run)) and the
 `$forge-prove-it` skill in Review. **Optional:** `cos`, graphify, codex-guard;
 [ritual-full](../ritual-full/SKILL.md)'s preflight requires graphify, codex-guard and allstack,
@@ -53,7 +55,7 @@ Report the step in one line before acting: `ritual: <repo> <epic> is at <step> b
 | Step | Writes | Names it on the epic as |
 |---|---|---|
 | Think | `docs/plans/YYYY-MM-DD-<slug>-brief.md` | `ritual-brief: <path>` |
-| Spec | the flow's branch; `…-design.md` and two `…-design-review-*.md` committed on it | `ritual-branch: <branch>`, `ritual-design: <path>`, then `ritual-approved: …` (written by `cos ritual approve`, on the user's decision) |
+| Spec | the flow's branch; `…-design.md` and two `…-design-review-*.md` committed on it | `ritual-branch: <branch>`, `ritual-design: <path>`, then `ritual-approved: …` (appended with `cn`, on the user's decision) |
 | Plan | `…-plan.md` (PRD, gates, testing trophy) on the branch; beads under the epic | `ritual-plan: <path>` |
 | Build | commits on the branch | the beads, closed with a reason |
 | Review | `…-code-review.md` with the repo's prove-it verdict, or a review on the PR; a forged `prove-it` skill when the repo had none | `ritual-review: <path or PR> clean` or `… findings` |
@@ -67,11 +69,13 @@ line in the repo's docs index in the same commit.
 
 ## The gates
 
-- **Spec → Plan:** `cos ritual check <epic>` exits 0. Without `cos`, the epic shows `approved`
-  in `cn show` and the design is unchanged since its `ritual-approved:` digest. Never cut beads
-  for an unapproved design. The approval is the user's decision: run `cos ritual approve` (or
-  `cn approve` without `cos`) only when the user explicitly tells you to approve in this
-  conversation, quote that instruction in your report, and never approve on your own initiative.
+- **Spec → Plan:** `ritual-check check <epic>` exits 0: the epic is approved in Chronis and the
+  design on the flow's branch is unchanged since its `ritual-approved:` digest. `ritual-check` is
+  this skill's Rust binary under `scripts/` ([spec.md](references/spec.md#approve));
+  `cos ritual check` is an optional equivalent. Never cut beads for an unapproved design. The
+  approval is the user's decision: append the `ritual-approved:` line and run `cn approve <epic>`
+  only when the user explicitly tells you to approve in this conversation, quote that
+  instruction in your report, and never approve on your own initiative.
 - **Build → Review:** every bead done, and the repo's tests ran. A compile, a lint or a
   `--no-run` build is not a test run. Each gate runs as an `allstack check` receipt, or under
   `timeout -k 15 300` without allstack.
@@ -95,7 +99,7 @@ that skill runs the flow.
 | When | `--kind` |
 |---|---|
 | a step hands over its file | `step_done` |
-| a gate refuses: `cos ritual check`, a test run, a review with findings | `gate_failed` |
+| a gate refuses: `ritual-check check`, a test run, a review with findings | `gate_failed` |
 | work is redone because a step's output was wrong | `rework` |
 | the user corrects you | `correction` |
 | Reflect finds the code and the design apart | `drift` |
@@ -176,10 +180,11 @@ describes, and read it before Build or Ship. The repo's own `AGENTS.md` wins ove
   `git rev-parse --git-common-dir` and `git rev-parse --git-dir` print the same directory; if not,
   run it from the main checkout. A repo without `.chronis/` runs `cn init` first.
 - **The files live on the flow's branch,** cut at the start of Spec in its own worktree. The
-  design, its reviews and the plan are committed there and merge with the feature's PR. `cos`
-  reads the design from that branch while it exists.
-- `cos ritual check` and `cos ritual approve` find the epic's store from a worktree too: `--repo`
-  defaults to the main checkout.
+  design, its reviews and the plan are committed there and merge with the feature's PR. The
+  approval gate reads the design from that branch while it exists, taking the newer of the local
+  branch and `origin/<branch>`.
+- `ritual-check` finds the epic's store from a worktree too: `--repo` defaults to the main
+  checkout.
 
 ## cos roles
 
